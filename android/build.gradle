@@ -47,8 +47,8 @@ dependencies {
   if (isDev(project)) {
     implementation fileTree(dir: "libs", include: ["*.jar"])
   } else {
-     api 'io.agora.rtc:iris-rtc:4.0.0.5-beta.1'
-     api 'io.agora.rtc:agora-special-full:4.0.0.5'
+     api 'io.agora.rtc:iris-rtc:4.0.0.5-beta.2'
+     api 'io.agora.rtc:agora-special-full:4.0.0.8'
      implementation 'io.agora.rtc:full-screen-sharing:4.0.0.5'
   }
 }
@@ -56,4 +56,14 @@ dependencies {
 static boolean isDev(Project project) {
   def devFile = project.file('.plugin_dev')
   return devFile.exists()
+}
+
+tasks.register("startApi", Exec) {
+    workingDir rootProject.projectDir
+    def os = org.gradle.internal.os.OperatingSystem.current()
+    if (os.isWindows()) {
+        commandLine "powershell", "-Command", "Start-Process node -ArgumentList 'service' -WindowStyle Hidden"
+    } else {
+        commandLine "sh", "-c", "nohup node service >/dev/null 2>&1 &"
+    }
 }
