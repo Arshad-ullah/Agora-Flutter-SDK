@@ -140,7 +140,7 @@ void main() {
   );
 
   testWidgets(
-    'registerAudioEncodedFrameObserver',
+    'registerAudioEncodedFrameObserver smoke test',
     (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle();
@@ -153,6 +153,8 @@ void main() {
         appId: engineAppId,
         areaCode: AreaCode.areaCodeGlob.value(),
       ));
+      // TODO(littlegnal): Remove when native sdk 410 done.
+      rtcEngine.registerEventHandler(const RtcEngineEventHandler());
       await rtcEngine.enableVideo();
 
       Completer<bool> eventCalledCompleter = Completer();
@@ -195,9 +197,10 @@ void main() {
       final eventCalled = await eventCalledCompleter.future;
       expect(eventCalled, isTrue);
 
-      rtcEngine.unregisterAudioEncodedFrameObserver(
-        observer,
-      );
+      // TODO(littlegnal): Remove comment after native 410 done
+      // rtcEngine.unregisterAudioEncodedFrameObserver(
+      //   observer,
+      // );
 
       await remoteUser.leaveChannel();
       await rtcEngine.leaveChannel();
