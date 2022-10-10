@@ -100,29 +100,35 @@ void main() {
       final mediaEngine = rtcEngine.getMediaEngine();
       Completer<bool> eventCalledCompleter = Completer();
 
+      Completer<bool> onRenderVideoFrameCalledCompleter = Completer();
+      Completer<bool> onPreEncodeVideoFrameCalledCompleter = Completer();
+
       final VideoFrameObserver observer = VideoFrameObserver(
-        onCaptureVideoFrame: (videoFrame) {
-          debugPrint(
-              '[onCaptureVideoFrame] videoFrame: ${videoFrame.toJson()}');
-          if (eventCalledCompleter.isCompleted) return;
-          eventCalledCompleter.complete(true);
-        },
-        onRenderVideoFrame:
-            (String channelId, int remoteUid, VideoFrame videoFrame) {
-          // logSink.log(
-          //     '[onRenderVideoFrame] channelId: $channelId, remoteUid: $remoteUid, videoFrame: ${videoFrame.toJson()}');
-          debugPrint(
-              '[onRenderVideoFrame] channelId: $channelId, remoteUid: $remoteUid, videoFrame: ${videoFrame.toJson()}');
-          if (eventCalledCompleter.isCompleted) return;
-          eventCalledCompleter.complete(true);
-        },
-      );
+          onCaptureVideoFrame: (videoFrame) {
+        debugPrint('[onCaptureVideoFrame] videoFrame: ${videoFrame.toJson()}');
+        if (eventCalledCompleter.isCompleted) return;
+        eventCalledCompleter.complete(true);
+      }, onRenderVideoFrame:
+              (String channelId, int remoteUid, VideoFrame videoFrame) {
+        // logSink.log(
+        //     '[onRenderVideoFrame] channelId: $channelId, remoteUid: $remoteUid, videoFrame: ${videoFrame.toJson()}');
+        debugPrint(
+            '[onRenderVideoFrame] channelId: $channelId, remoteUid: $remoteUid, videoFrame: ${videoFrame.toJson()}');
+        if (onRenderVideoFrameCalledCompleter.isCompleted) return;
+        onRenderVideoFrameCalledCompleter.complete(true);
+      }, onPreEncodeVideoFrame: (VideoFrame videoFrame) {
+        debugPrint(
+            '[onPreEncodeVideoFrame] videoFrame: ${videoFrame.toJson()}');
+        if (onPreEncodeVideoFrameCalledCompleter.isCompleted) return;
+        onPreEncodeVideoFrameCalledCompleter.complete(true);
+      });
 
       mediaEngine.registerVideoFrameObserver(
         observer,
       );
 
       await rtcEngine.enableVideo();
+      await rtcEngine.startPreview();
 
       await rtcEngine.joinChannel(
         token: '',
@@ -140,6 +146,9 @@ void main() {
 
       final eventCalled = await eventCalledCompleter.future;
       expect(eventCalled, isTrue);
+
+      expect(await onRenderVideoFrameCalledCompleter.future, isTrue);
+      expect(await onPreEncodeVideoFrameCalledCompleter.future, isTrue);
 
       mediaEngine.unregisterVideoFrameObserver(observer);
       await remoteUser.leaveChannel();
