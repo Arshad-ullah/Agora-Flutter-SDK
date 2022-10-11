@@ -1,5 +1,5 @@
 #include "iris_debug.h"
-#include "fake_irtcengine.hpp"
+#include "fake_irtcengineex.hpp"
 #include "iris_cxx_api.h"
 #include "iris_rtc_engine.h"
 #include "rtcengine_eventhandler_trigger.hpp"
