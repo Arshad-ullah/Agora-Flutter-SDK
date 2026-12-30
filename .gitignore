@@ -35,4 +35,3 @@ third_party/
 **/GeneratedPluginRegistrant.swift
 **/.plugin_dev
 node_modules
-config.bat
